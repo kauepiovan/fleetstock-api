@@ -480,3 +480,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Local review checklists
+REVIEW_CHECKLIST.md
+

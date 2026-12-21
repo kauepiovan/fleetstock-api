@@ -26,7 +26,7 @@
 
 - [X] - Adicionar `.gitignore` padrão `.NET` e instalar os pacotes (`Scalar.AspNetCore`, `Npgsql.EntityFrameworkCore.PostgreSQL`, `Microsoft.EntityFrameworkCore.Design`, `FluentValidation.DependencyInjectionExtensions`).
 
-- [ ] - Criar `docker-compose.yml` com PostgreSQL 17, `healthcheck` e volume persistente; validar conexão via DBeaver.
+- [X] - Criar `docker-compose.yml` com PostgreSQL 17, `healthcheck` e volume persistente; validar conexão via DBeaver.
 
 - [X] - Configurar a connection string local no `appsettings.Development.json`.
 
@@ -42,15 +42,15 @@
 
 
 
-- [ ] - Criar as entidades `Product` (`Id`, `Sku`, `Name`, `Category`, `MinimumStock`, `CurrentStock`, `IsActive`, `CreatedAt`, `UpdatedAt`) e `StockMovement` (`Id`, `ProductId`, `Type`, `Quantity`, `Reason`, `CreatedAt`).
+- [X] - Criar as entidades `Product` (`Id`, `Sku`, `Name`, `Category`, `MinimumStock`, `CurrentStock`, `IsActive`, `CreatedAt`, `UpdatedAt`) e `StockMovement` (`Id`, `ProductId`, `Type`, `Quantity`, `Reason`, `CreatedAt`).
 
-- [ ] - Criar `AppDbContext` e classes `IEntityTypeConfiguration<T>` separadas para cada entidade.
+- [X] - Criar `AppDbContext` e classes `IEntityTypeConfiguration<T>` separadas para cada entidade.
 
-- [ ] - Garantir índice único (`IsUnique()`) em `Product.Sku` e chave estrangeira com `DeleteBehavior.Restrict`.
+- [X] - Garantir índice único (`IsUnique()`) em `Product.Sku` e chave estrangeira com `DeleteBehavior.Restrict`.
 
-- [ ] - Registrar o `AppDbContext` com `UseNpgsql`, gerar a migration `InitialCreate` e aplicar no banco (`dotnet ef database update`).
+- [X] - Registrar o `AppDbContext` com `UseNpgsql`, gerar a migration `InitialCreate` e aplicar no banco (`dotnet ef database update`).
 
-- [ ] - Confirmar tabelas, colunas e constraints pelo DBeaver.
+- [X] - Confirmar tabelas, colunas e constraints pelo DBeaver.
 
 
 

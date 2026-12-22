@@ -60,7 +60,7 @@
 
 
 
-- [ ] - Criar DTOs com `record` (`CreateProductRequest`, `UpdateProductRequest`, `ProductResponse`, `PagedResponse<T>`) sem expor entidades do EF Core.
+- [X] - Criar DTOs com `record` (`CreateProductRequest`, `UpdateProductRequest`, `ProductResponse`, `PagedResponse<T>`) sem expor entidades do EF Core.
 
 - [ ] - Criar validadores `FluentValidation` (SKU obrigatório sem espaços, nome com mínimo 3 caracteres, estoques `>= 0`).
 

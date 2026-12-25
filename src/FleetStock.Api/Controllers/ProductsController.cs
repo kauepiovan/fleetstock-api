@@ -1,0 +1,55 @@
+using FleetStock.Api.DTOs;
+using FleetStock.Api.Services;
+using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FleetStock.Api.Controllers;
+
+[ApiController]
+[Route("api/products")]
+public class ProductsController : ControllerBase
+{
+    public ProductsController(IProductService productService) => _productService = productService;
+
+    private readonly IProductService _productService;
+
+    [HttpPost]
+    public async Task<ActionResult<ProductResponse>> Create(
+        [FromBody] CreateProductRequest request,
+        [FromServices] IValidator<CreateProductRequest> validator,
+        CancellationToken cancellationToken)
+    {
+        var validationResult = await validator.ValidateAsync(request, cancellationToken);
+
+        if (!validationResult.IsValid)
+        {
+            foreach (var error in validationResult.Errors)
+                ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+
+            return ValidationProblem(ModelState);
+        }
+
+        var response = await _productService.CreateAsync(request, cancellationToken);
+
+        if (response is null)
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Conflict",
+                detail: $"A product with SKU '{request.Sku.ToUpperInvariant()}' already exists.");
+
+        return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<ProductResponse>> GetById(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var product = await _productService.GetByIdAsync(id, cancellationToken);
+
+        if (product is null)
+            return NotFound();
+
+        return Ok(product);
+    }
+}

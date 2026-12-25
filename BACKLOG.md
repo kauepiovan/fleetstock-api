@@ -64,7 +64,13 @@
 
 - [ ] - Criar validadores `FluentValidation` (SKU obrigatório sem espaços, nome com mínimo 3 caracteres, estoques `>= 0`).
 
-- [ ] - Implementar `ProductService` e `ProductsController`:
+- [ ] - Implementar `IProductRepository` e `ProductRepository` (registrado via DI) encapsulando todo o acesso ao `AppDbContext`:
+
+  - [ ] - Verificação de duplicidade de SKU (incluindo produtos inativos), criação, atualização cadastral e *soft delete*.
+
+  - [ ] - Listagem paginada com filtros `search`/`category`, apenas ativos e `.AsNoTracking()`, além de busca por `Id`.
+
+- [ ] - Implementar `IProductService` / `ProductService` (consumindo `IProductRepository`, sem acesso direto ao `AppDbContext`) e `ProductsController`:
 
   - [ ] - `POST /api/products` (`201 Created` ou `409 Conflict` para SKU duplicado).
 
@@ -84,7 +90,7 @@
 
 
 
-- [ ] - Criar exceções de domínio claras (`NotFoundException`, `DuplicateSkuException`, `InsufficientStockException`).
+- [ ] - Criar exceções de domínio claras (`NotFoundException`, `DuplicateSkuException`, `InsufficientStockException`) e refatorar os `Services` (ex.: `ProductService`) para lançá-las no lugar de retornos nulos/ambíguos.
 
 - [ ] - Implementar um `IExceptionHandler` global retornando respostas no padrão RFC 9457 (`ProblemDetails`) com os status HTTP adequados (`404`, `409`, `400`, `500`) sem vazar stack traces em produção.
 
@@ -96,11 +102,13 @@
 
 
 
-- [ ] - Criar `StockMovementService` e `StockMovementsController` com `POST /api/movements` (`ProductId`, `Type`, `Quantity`, `Reason`).
+- [ ] - Criar `IStockMovementRepository` e `StockMovementRepository` (e adaptar `IProductRepository` se necessário), encapsulando a persistência de movimentações e a coordenação da transação explícita (`BeginTransactionAsync`) sem expor o `AppDbContext` nos services (via método transacional no repositório ou abstração dedicada como `IUnitOfWork`).
+
+- [ ] - Criar `IStockMovementService` / `StockMovementService` (consumindo `IProductRepository` e `IStockMovementRepository`) e `StockMovementsController` com `POST /api/movements` (`ProductId`, `Type`, `Quantity`, `Reason`).
 
 - [ ] - Validar produto ativo e `Quantity > 0`.
 
-- [ ] - Executar atualização de `Product.CurrentStock` e inserção de `StockMovement` dentro de uma transação explícita (`BeginTransactionAsync`).
+- [ ] - Executar atualização de `Product.CurrentStock` e inserção de `StockMovement` dentro de uma transação explícita (`BeginTransactionAsync`) coordenada pela camada de repositório/persistência.
 
 - [ ] - Bloquear saídas maiores que o saldo atual retornando `409 Conflict` e garantindo no banco que nenhuma movimentação órfã foi persistida.
 
@@ -112,9 +120,9 @@
 
 
 
-- [ ] - Implementar `GET /api/movements` paginado com filtros opcionais (`productId`, `type`, `from`, `to`) ordenado do mais recente para o mais antigo.
+- [ ] - Implementar consulta paginada no `IStockMovementRepository` / `StockMovementRepository` (com `.AsNoTracking()`, filtros opcionais `productId`, `type`, `from`, `to` e ordenação do mais recente para o mais antigo) e expor via `StockMovementService` no endpoint `GET /api/movements`.
 
-- [ ] - Implementar `GET /api/products/low-stock` listando produtos ativos com `CurrentStock <= MinimumStock`, ordenados pelo maior déficit primeiro.
+- [ ] - Implementar consulta de estoque baixo no `IProductRepository` / `ProductRepository` (produtos ativos com `CurrentStock <= MinimumStock`, ordenados pelo maior déficit primeiro e `.AsNoTracking()`) e expor via `ProductService` no endpoint `GET /api/products/low-stock`.
 
 
 
@@ -138,7 +146,7 @@
 
 
 
-- [ ] - Criar `DatabaseSeeder` executado apenas em ambiente `Development` quando a tabela `Products` estiver vazia.
+- [ ] - Criar `DatabaseSeeder` em `Infrastructure/Persistence/` executado apenas em ambiente `Development` quando a tabela `Products` estiver vazia (utilizando os repositórios `IProductRepository` / `IStockMovementRepository` ou o `AppDbContext` diretamente na camada de persistência, sem acoplar o seed aos `Services`).
 
 - [ ] - Inserir 10 produtos realistas de frota/estoque (filtros, pneus, pastilhas, correias) e movimentações iniciais de exemplo.
 
@@ -160,7 +168,9 @@
 
 - [ ] - Criar entidade `User` com papéis (`Admin` e `Operador`) e hash seguro de senha (BCrypt ou ASP.NET Identity).
 
-- [ ] - Implementar endpoints `POST /api/auth/register` e `POST /api/auth/login` gerando token JWT com claims de `Id` e `Role`.
+- [ ] - Criar `IUserRepository` / `UserRepository` (para persistência e busca de usuários por e-mail/ID) e `IAuthService` / `AuthService` (consumindo `IUserRepository`).
+
+- [ ] - Implementar endpoints `POST /api/auth/register` e `POST /api/auth/login` via `AuthController`, gerando token JWT com claims de `Id` e `Role`.
 
 - [ ] - Armazenar a chave de assinatura do JWT localmente usando `dotnet user-secrets` (nunca hardcoded no código ou no `appsettings.json`).
 
@@ -172,7 +182,7 @@
 
 
 
-- [ ] - Adicionar `UserId` na entidade `StockMovement` via nova migration para rastrear quem realizou cada movimentação.
+- [ ] - Adicionar `UserId` na entidade `StockMovement` via nova migration e atualizar `IStockMovementRepository` / `StockMovementRepository` e `StockMovementService` para persistir e retornar quem realizou cada movimentação.
 
 - [ ] - Aplicar `[Authorize]` nas rotas: apenas `Admin` pode cadastrar, editar ou inativar produtos; `Admin` e `Operador` podem consultar e registrar movimentações.
 
@@ -186,9 +196,9 @@
 
 
 
-- [ ] - Implementar endpoint consolidado de relatório por período, tipo de movimentação e itens críticos com paginação.
+- [ ] - Implementar consultas consolidadas na camada de repositórios (`IReportRepository` / `ReportRepository` ou consultas dedicadas em `IStockMovementRepository` e `IProductRepository`), orquestradas via `IReportService` / `ReportService`, para expor o endpoint de relatório por período, tipo de movimentação e itens críticos com paginação.
 
-- [ ] - Adicionar testes unitários/integração cobrindo regras de acesso por perfil e geração do relatório.
+- [ ] - Adicionar testes unitários/integração cobrindo regras de acesso por perfil e geração do relatório (incluindo testes dos services com interfaces de repositório mockadas/fakes).
 
 
 
@@ -198,6 +208,6 @@
 
 
 
-- [ ] - Atualizar o `README.md` final em inglês com descrição do problema de negócio, decisões técnicas (transação ACID, soft delete, RBAC, `ProblemDetails`) e passo a passo de execução em 3 comandos.
+- [ ] - Atualizar o `README.md` final em inglês com descrição do problema de negócio, decisões técnicas (arquitetura em camadas com Repository Pattern, transação ACID, soft delete, RBAC, `ProblemDetails`) e passo a passo de execução em 3 comandos.
 
 - [ ] - Exportar coleção do Postman/Insomnia (ou documentar os payloads de teste direto no README/Scalar).

@@ -61,9 +61,11 @@ public class ProductService : IProductService
         };
     }
 
-    public Task<ProductResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<ProductResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var result = await _productRepository.GetByIdAsync(id, cancellationToken);
+
+        return result is null ? null : MapProductToResponse(result);
     }
 
     public Task<ProductResponse?> UpdateAsync(Guid id, UpdateProductRequest updateProductRequest,

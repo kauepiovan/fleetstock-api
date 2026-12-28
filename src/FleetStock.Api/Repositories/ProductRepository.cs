@@ -27,7 +27,7 @@ public class ProductRepository : IProductRepository
         CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Products.AsNoTracking().Where(p => p.IsActive);
-        
+
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim();
@@ -42,9 +42,9 @@ public class ProductRepository : IProductRepository
             query = query.Where(p =>
                 EF.Functions.ILike(p.Category, cat));
         }
-        
+
         var totalCount = await query.CountAsync(cancellationToken);
-        
+
         var items = await query
             .OrderBy(p => p.Name)
             .ThenBy(p => p.Id)
@@ -54,4 +54,13 @@ public class ProductRepository : IProductRepository
 
         return (items, totalCount);
     }
+
+    public async Task<Product?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        await _dbContext.Products
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == id && p.IsActive, cancellationToken);
+
+    public async Task<Product?> GetByIdForUpdateAsync(Guid id, CancellationToken cancellationToken = default) =>
+        await _dbContext.Products
+            .FirstOrDefaultAsync(p => p.Id == id && p.IsActive, cancellationToken);
 }

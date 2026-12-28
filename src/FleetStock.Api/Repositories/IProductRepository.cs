@@ -14,4 +14,8 @@ public interface IProductRepository
         int page = 1,
         int pageSize = 10,
         CancellationToken cancellationToken = default);
+
+    Task<Product?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<Product?> GetByIdForUpdateAsync(Guid id, CancellationToken cancellationToken = default);
 }

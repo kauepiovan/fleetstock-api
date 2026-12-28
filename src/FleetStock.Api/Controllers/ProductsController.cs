@@ -54,14 +54,11 @@ public class ProductsController : ControllerBase
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ProductResponse>> GetById(
-        [FromRoute]Guid id,
-        CancellationToken cancellationToken)
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken = default)
     {
         var product = await _productService.GetByIdAsync(id, cancellationToken);
 
-        if (product is null)
-            return NotFound();
-
-        return Ok(product);
+        return (product is null) ? NotFound() : Ok(product);
     }
 }

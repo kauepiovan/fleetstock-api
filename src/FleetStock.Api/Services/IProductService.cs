@@ -9,10 +9,10 @@ public interface IProductService
         CancellationToken cancellationToken = default);
 
     Task<PagedResponse<ProductResponse>> GetAllAsync(
-        int page,
-        int pageSize,
-        string? search = null,
-        string? category = null,
+        string? search,
+        string? category,
+        int page = 1,
+        int pageSize = 10,
         CancellationToken cancellationToken = default);
 
     Task<ProductResponse?> GetByIdAsync(

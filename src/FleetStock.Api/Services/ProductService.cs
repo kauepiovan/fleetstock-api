@@ -35,10 +35,30 @@ public class ProductService : IProductService
         return MapProductToResponse(entity);
     }
 
-    public Task<PagedResponse<ProductResponse>> GetAllAsync(int page, int pageSize, string? search = null, string? category = null,
+    public async Task<PagedResponse<ProductResponse>> GetAllAsync(
+        string? search,
+        string? category,
+        int page = 1,
+        int pageSize = 10,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        page = page <= 0 ? 1 : page;
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var (items, totalCount) = await _productRepository.GetPagedAsync(
+            search,
+            category,
+            page,
+            pageSize,
+            cancellationToken);
+
+        return new PagedResponse<ProductResponse>()
+        {
+            Items = items.Select(MapProductToResponse).ToList(),
+            TotalCount = totalCount,
+            PageSize = pageSize,
+            Page = page
+        };
     }
 
     public Task<ProductResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -46,7 +66,8 @@ public class ProductService : IProductService
         throw new NotImplementedException();
     }
 
-    public Task<ProductResponse?> UpdateAsync(Guid id, UpdateProductRequest updateProductRequest, CancellationToken cancellationToken = default)
+    public Task<ProductResponse?> UpdateAsync(Guid id, UpdateProductRequest updateProductRequest,
+        CancellationToken cancellationToken = default)
     {
         throw new NotImplementedException();
     }

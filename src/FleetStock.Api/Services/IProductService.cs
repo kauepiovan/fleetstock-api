@@ -4,7 +4,7 @@ namespace FleetStock.Api.Services;
 
 public interface IProductService
 {
-    Task<ProductResponse?> CreateAsync(
+    Task<ProductResponse> CreateAsync(
         CreateProductRequest createProductRequest,
         CancellationToken cancellationToken = default);
 
@@ -15,16 +15,16 @@ public interface IProductService
         int pageSize = 10,
         CancellationToken cancellationToken = default);
 
-    Task<ProductResponse?> GetByIdAsync(
-        Guid id, 
+    Task<ProductResponse> GetByIdAsync(
+        Guid id,
         CancellationToken cancellationToken = default);
-    
-    Task<ProductResponse?> UpdateAsync(
-        Guid id, 
+
+    Task<ProductResponse> UpdateAsync(
+        Guid id,
         UpdateProductRequest updateProductRequest,
         CancellationToken cancellationToken = default);
-    
+
     Task<bool> DeleteAsync(
-        Guid id,  
+        Guid id,
         CancellationToken cancellationToken = default);
 }

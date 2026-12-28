@@ -1,4 +1,5 @@
 using FleetStock.Api.Domain.Entities;
+using FleetStock.Api.Domain.Exceptions;
 using FleetStock.Api.DTOs;
 using FleetStock.Api.Repositories;
 
@@ -13,14 +14,15 @@ public class ProductService : IProductService
         _productRepository = productRepository;
     }
 
-    public async Task<ProductResponse?> CreateAsync(CreateProductRequest createProductRequest,
+    public async Task<ProductResponse> CreateAsync(CreateProductRequest createProductRequest,
         CancellationToken cancellationToken = default)
     {
-        var exist = await _productRepository.ExistsAsync(
-            createProductRequest.Sku.ToUpperInvariant(),
-            cancellationToken);
+        var normalizedSku = createProductRequest.Sku.ToUpperInvariant();
 
-        if (exist) return null;
+        var exists = await _productRepository.ExistsAsync(normalizedSku, cancellationToken);
+
+        if (exists)
+            throw new DuplicateSkuException(normalizedSku);
 
         var entity = new Product(
             createProductRequest.Sku,
@@ -61,17 +63,37 @@ public class ProductService : IProductService
         };
     }
 
-    public async Task<ProductResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<ProductResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var result = await _productRepository.GetByIdAsync(id, cancellationToken);
 
-        return result is null ? null : MapProductToResponse(result);
+        if (result is null)
+            throw new NotFoundException(nameof(Product), id);
+
+        return MapProductToResponse(result);
     }
 
-    public Task<ProductResponse?> UpdateAsync(Guid id, UpdateProductRequest updateProductRequest,
+    public async Task<ProductResponse> UpdateAsync(Guid id, UpdateProductRequest updateProductRequest,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var product = await _productRepository.GetByIdForUpdateAsync(id, cancellationToken);
+
+        if (product is null)
+            throw new NotFoundException(nameof(Product), id);
+
+        var (sku, name, category, minimumStock) = updateProductRequest;
+        var normalizedSku = sku.ToUpperInvariant();
+
+        var skuChanged = !string.Equals(product.Sku, normalizedSku, StringComparison.Ordinal);
+
+        if (skuChanged && await _productRepository.ExistsAsync(normalizedSku, cancellationToken))
+            throw new DuplicateSkuException(normalizedSku);
+
+        product.UpdateProduct(normalizedSku, name, category, minimumStock);
+
+        await _productRepository.SaveChangesAsync(cancellationToken);
+
+        return MapProductToResponse(product);
     }
 
     public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)

@@ -32,19 +32,7 @@ public class ProductService : IProductService
 
         await _productRepository.CreateAsync(entity, cancellationToken);
 
-        var response = new ProductResponse(
-            entity.Id,
-            entity.Sku,
-            entity.Name,
-            entity.Category,
-            entity.MinimumStock,
-            entity.CurrentStock,
-            entity.IsActive,
-            entity.CreatedAt,
-            entity.UpdatedAt
-        );
-
-        return response;
+        return MapProductToResponse(entity);
     }
 
     public Task<PagedResponse<ProductResponse>> GetAllAsync(int page, int pageSize, string? search = null, string? category = null,
@@ -67,4 +55,15 @@ public class ProductService : IProductService
     {
         throw new NotImplementedException();
     }
+
+    private static ProductResponse MapProductToResponse(Product product) => new ProductResponse(
+        product.Id,
+        product.Sku,
+        product.Name,
+        product.Category,
+        product.MinimumStock,
+        product.CurrentStock,
+        product.IsActive,
+        product.CreatedAt,
+        product.UpdatedAt);
 }

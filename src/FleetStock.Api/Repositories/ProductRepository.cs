@@ -16,8 +16,11 @@ public class ProductRepository : IProductRepository
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<bool> ExistsAsync(string sku, CancellationToken cancellationToken = default) =>
-        await _dbContext.Products.AnyAsync(p => p.Sku == sku, cancellationToken);
+    public async Task<bool> ExistsAsync(string sku, CancellationToken cancellationToken = default)
+    {
+        var normalizedSku = sku.ToUpperInvariant();
+        return await _dbContext.Products.AnyAsync(p => p.Sku == normalizedSku, cancellationToken);
+    }
 
     public async Task<(IReadOnlyCollection<Product> Items, int TotalCount)> GetPagedAsync(
         string? search,
@@ -63,4 +66,7 @@ public class ProductRepository : IProductRepository
     public async Task<Product?> GetByIdForUpdateAsync(Guid id, CancellationToken cancellationToken = default) =>
         await _dbContext.Products
             .FirstOrDefaultAsync(p => p.Id == id && p.IsActive, cancellationToken);
+
+    public async Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        await _dbContext.SaveChangesAsync(cancellationToken);
 }

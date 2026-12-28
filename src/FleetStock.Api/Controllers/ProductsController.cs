@@ -1,3 +1,4 @@
+using FleetStock.Api.Domain.Exceptions;
 using FleetStock.Api.DTOs;
 using FleetStock.Api.Services;
 using FluentValidation;
@@ -29,15 +30,18 @@ public class ProductsController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
-        var response = await _productService.CreateAsync(request, cancellationToken);
-
-        if (response is null)
+        try
+        {
+            var response = await _productService.CreateAsync(request, cancellationToken);
+            return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
+        }
+        catch (DuplicateSkuException ex)
+        {
             return Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 title: "Conflict",
-                detail: $"A product with SKU '{request.Sku.ToUpperInvariant()}' already exists.");
-
-        return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
+                detail: ex.Message);
+        }
     }
 
     [HttpGet]
@@ -53,12 +57,57 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ProductResponse>> GetById(
-        [FromRoute] Guid id,
+    public async Task<ActionResult<ProductResponse>> GetById([FromRoute] Guid id,
         CancellationToken cancellationToken = default)
     {
-        var product = await _productService.GetByIdAsync(id, cancellationToken);
+        try
+        {
+            var product = await _productService.GetByIdAsync(id, cancellationToken);
+            return Ok(product);
+        }
+        catch (NotFoundException ex)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Not Found",
+                detail: ex.Message);
+        }
+    }
 
-        return (product is null) ? NotFound() : Ok(product);
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<ProductResponse>> Update([FromRoute] Guid id,
+        [FromBody] UpdateProductRequest request,
+        [FromServices] IValidator<UpdateProductRequest> validator,
+        CancellationToken cancellationToken = default)
+    {
+        var validationResult = await validator.ValidateAsync(request, cancellationToken);
+
+        if (!validationResult.IsValid)
+        {
+            foreach (var error in validationResult.Errors)
+                ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+
+            return ValidationProblem(ModelState);
+        }
+
+        try
+        {
+            var response = await _productService.UpdateAsync(id, request, cancellationToken);
+            return Ok(response);
+        }
+        catch (NotFoundException ex)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Not Found",
+                detail: ex.Message);
+        }
+        catch (DuplicateSkuException ex)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Conflict",
+                detail: ex.Message);
+        }
     }
 }

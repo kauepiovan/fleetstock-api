@@ -40,9 +40,21 @@ public class ProductsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
     }
 
+    [HttpGet]
+    public async Task<ActionResult<PagedResponse<ProductResponse>>> Get(
+        [FromQuery] string? search,
+        [FromQuery] string? category,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken cancellationToken = default)
+    {
+        var response = await _productService.GetAllAsync(search, category, page, pageSize, cancellationToken);
+        return Ok(response);
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ProductResponse>> GetById(
-        Guid id,
+        [FromRoute]Guid id,
         CancellationToken cancellationToken)
     {
         var product = await _productService.GetByIdAsync(id, cancellationToken);

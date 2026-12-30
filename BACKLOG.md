@@ -62,25 +62,25 @@
 
 - [X] - Criar DTOs com `record` (`CreateProductRequest`, `UpdateProductRequest`, `ProductResponse`, `PagedResponse<T>`) sem expor entidades do EF Core.
 
-- [ ] - Criar validadores `FluentValidation` (SKU obrigatório sem espaços, nome com mínimo 3 caracteres, estoques `>= 0`).
+- [X] - Criar validadores `FluentValidation` (SKU obrigatório sem espaços, nome com mínimo 3 caracteres, estoques `>= 0`).
 
-- [ ] - Implementar `IProductRepository` e `ProductRepository` (registrado via DI) encapsulando todo o acesso ao `AppDbContext`:
+- [X] - Implementar `IProductRepository` e `ProductRepository` (registrado via DI) encapsulando todo o acesso ao `AppDbContext`:
 
-  - [ ] - Verificação de duplicidade de SKU (incluindo produtos inativos), criação, atualização cadastral e *soft delete*.
+  - [X] - Verificação de duplicidade de SKU (incluindo produtos inativos), criação, atualização cadastral e *soft delete*.
 
-  - [ ] - Listagem paginada com filtros `search`/`category`, apenas ativos e `.AsNoTracking()`, além de busca por `Id`.
+  - [X] - Listagem paginada com filtros `search`/`category`, apenas ativos e `.AsNoTracking()`, além de busca por `Id`.
 
-- [ ] - Implementar `IProductService` / `ProductService` (consumindo `IProductRepository`, sem acesso direto ao `AppDbContext`) e `ProductsController`:
+- [X] - Implementar `IProductService` / `ProductService` (consumindo `IProductRepository`, sem acesso direto ao `AppDbContext`) e `ProductsController`:
 
-  - [ ] - `POST /api/products` (`201 Created` ou `409 Conflict` para SKU duplicado).
+  - [X] - `POST /api/products` (`201 Created` ou `409 Conflict` para SKU duplicado).
 
-  - [ ] - `GET /api/products` com paginação, filtros `search`/`category`, apenas ativos e `.AsNoTracking()`.
+  - [X] - `GET /api/products` com paginação, filtros `search`/`category`, apenas ativos e `.AsNoTracking()`.
 
-  - [ ] - `GET /api/products/{id}` (`200 OK` ou `404 Not Found`).
+  - [X] - `GET /api/products/{id}` (`200 OK` ou `404 Not Found`).
 
-  - [ ] - `PUT /api/products/{id}` atualizando apenas dados cadastrais (sem permitir editar `CurrentStock`).
+  - [X] - `PUT /api/products/{id}` atualizando apenas dados cadastrais (sem permitir editar `CurrentStock`).
 
-  - [ ] - `DELETE /api/products/{id}` realizando *soft delete* (`IsActive = false`) com retorno `204 No Content`.
+  - [X] - `DELETE /api/products/{id}` realizando *soft delete* (`IsActive = false`) com retorno `204 No Content`.
 
 
 

@@ -110,4 +110,15 @@ public class ProductsController : ControllerBase
                 detail: ex.Message);
         }
     }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var hasSuccess = await _productService.DeleteAsync(id, cancellationToken);
+        
+        if (!hasSuccess)
+            return NotFound();
+        
+        return NoContent();
+    }
 }

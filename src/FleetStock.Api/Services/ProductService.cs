@@ -76,7 +76,7 @@ public class ProductService : IProductService
     public async Task<ProductResponse> UpdateAsync(Guid id, UpdateProductRequest updateProductRequest,
         CancellationToken cancellationToken = default)
     {
-        var product = await _productRepository.GetByIdForUpdateAsync(id, cancellationToken);
+        var product = await _productRepository.GetByIdForWriteAsync(id, cancellationToken);
 
         if (product is null)
             throw new NotFoundException(nameof(Product), id);

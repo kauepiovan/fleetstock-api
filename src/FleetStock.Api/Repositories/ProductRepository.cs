@@ -63,7 +63,7 @@ public class ProductRepository : IProductRepository
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.Id == id && p.IsActive, cancellationToken);
 
-    public async Task<Product?> GetByIdForUpdateAsync(Guid id, CancellationToken cancellationToken = default) =>
+    public async Task<Product?> GetByIdForWriteAsync(Guid id, CancellationToken cancellationToken = default) =>
         await _dbContext.Products
             .FirstOrDefaultAsync(p => p.Id == id && p.IsActive, cancellationToken);
 

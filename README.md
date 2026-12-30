@@ -98,9 +98,9 @@ fleetstock-api/
 ## Roadmap
 
 ### Sprint 1 — Core API & Tests
-- [x] .NET 10 solution setup, Docker PostgreSQL 17, OpenAPI + Scalar, and `/health`
+- [X] .NET 10 solution setup, Docker PostgreSQL 17, OpenAPI + Scalar, and `/health`
 - [X] EF Core data modeling (`Product` and `StockMovement`) and initial migration
-- [ ] Products CRUD with DTOs, Repository pattern, pagination, soft delete, and FluentValidation
+- [X] Products CRUD with DTOs, Repository pattern, pagination, soft delete, and FluentValidation
 - [ ] Global exception handling with `ProblemDetails` (RFC 9457)
 - [ ] Stock movements (`In` / `Out`) with ACID transactions and negative stock protection
 - [ ] Movement history and low-stock alert endpoints

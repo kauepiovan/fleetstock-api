@@ -11,6 +11,7 @@ It is designed to solve common inventory control issues such as inconsistent sto
 ## Tech Stack
 
 - **Runtime & Framework:** .NET 10 LTS (ASP.NET Core Web API with Controllers)
+- **Architecture:** Layered API (`Controllers` → `Services` → `Repositories`)
 - **Database:** PostgreSQL 17 (`postgres:17-alpine` via Docker Compose)
 - **ORM:** Entity Framework Core + Npgsql
 - **Validation:** FluentValidation
@@ -76,11 +77,19 @@ dotnet test
 fleetstock-api/
 ├── src/
 │   └── FleetStock.Api/         # ASP.NET Core Web API
+│       ├── Controllers/        # HTTP endpoints and request routing
+│       ├── DTOs/               # Request/response contracts (records)
+│       ├── Validators/         # FluentValidation rules
+│       ├── Services/           # Business use-case orchestration
+│       ├── Repositories/       # EF Core data access & query encapsulation
+│       ├── Domain/             # Entities, enums, and domain rules/exceptions
+│       └── Infrastructure/     # AppDbContext, EF configurations, migrations, error handling
 ├── tests/
 │   └── FleetStock.UnitTests/   # xUnit domain and validation tests
 ├── compose.yaml                # PostgreSQL 17 local database setup
 ├── FleetStock.slnx             # .NET solution file
 ├── SPEC.md                     # Sprint 1 technical specification
+├── BACKLOG.md                  # Sprint 1 & 2 task backlog
 └── README.md
 ```
 
@@ -89,9 +98,9 @@ fleetstock-api/
 ## Roadmap
 
 ### Sprint 1 — Core API & Tests
-- [x] .NET 10 solution setup, Docker PostgreSQL 17, OpenAPI + Scalar, and `/health`
+- [X] .NET 10 solution setup, Docker PostgreSQL 17, OpenAPI + Scalar, and `/health`
 - [X] EF Core data modeling (`Product` and `StockMovement`) and initial migration
-- [ ] Products CRUD with DTOs, pagination, soft delete, and FluentValidation
+- [X] Products CRUD with DTOs, Repository pattern, pagination, soft delete, and FluentValidation
 - [ ] Global exception handling with `ProblemDetails` (RFC 9457)
 - [ ] Stock movements (`In` / `Out`) with ACID transactions and negative stock protection
 - [ ] Movement history and low-stock alert endpoints

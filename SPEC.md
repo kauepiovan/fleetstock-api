@@ -29,15 +29,23 @@ O **FleetStock API** é uma API REST para controle de estoque e movimentação o
 - **Testes:** xUnit (`tests/FleetStock.UnitTests`)
 
 ### Organização de Pastas (`src/FleetStock.Api`)
-- `Controllers/` — Recepção de requests, roteamento e retorno de status HTTP.
+- `Controllers/` — Recepção de requests, validação de entrada, roteamento e retorno de status HTTP (consomem apenas interfaces de `Services`).
 - `DTOs/` — Contratos de entrada e saída usando `record` (nunca expor entidades do EF Core).
 - `Validators/` — Validadores FluentValidation.
-- `Services/` — Orquestração de casos de uso e transações.
+- `Services/` — Interfaces (`I*Service`) e implementações de casos de uso, regras de aplicação e mapeamento DTO <-> Entidade (consomem apenas interfaces de `Repositories`, sem depender diretamente do `AppDbContext`).
+- `Repositories/` — Interfaces (`I*Repository`) e implementações com EF Core responsáveis por consultas, filtros, paginação, persistência e controle transacional sobre o `AppDbContext` (ex.: `IProductRepository`/`ProductRepository`, `IStockMovementRepository`/`StockMovementRepository`).
 - `Domain/Entities/` — Entidades e regras de domínio (ex.: `Product.ApplyMovement`).
 - `Domain/Enums/` — Enums de domínio (ex.: `MovementType`).
 - `Domain/Exceptions/` — Exceções de domínio tipadas.
 - `Infrastructure/Persistence/` — `AppDbContext`, `IEntityTypeConfiguration<T>`, migrations e `DatabaseSeeder`.
 - `Infrastructure/ExceptionHandling/` — `IExceptionHandler` global.
+
+### Padrão Arquitetural (`Controllers -> Services -> Repositories`)
+- **Fluxo de Dependências:** `Controller -> IService -> IRepository -> AppDbContext`.
+- **Isolamento do Banco de Dados:** Os `Services` não injetam nem acessam `AppDbContext` diretamente; toda consulta, filtro, paginação e operação de persistência fica encapsulada em `Repositories/`.
+- **Injeção de Dependência:** Cada repositório e serviço é exposto por interface (`IProductRepository`, `IStockMovementRepository`, `IProductService`, `IStockMovementService`, etc.) e registrado com tempo de vida `Scoped` no `Program.cs`.
+- **Consultas Somente Leitura:** Queries de leitura (listagens paginadas, busca por ID sem edição, histórico de movimentações e alerta de estoque baixo) devem aplicar `.AsNoTracking()` dentro dos repositórios.
+- **Transações ACID:** Operações atômicas envolvendo mais de uma escrita no banco (como `POST /api/movements`) devem ter a transação (`BeginTransactionAsync`) coordenada na camada de repositório/persistência (via método transacional no repositório ou abstração dedicada como `IUnitOfWork`), preservando o desacoplamento dos `Services`.
 
 ---
 
@@ -77,7 +85,7 @@ O **FleetStock API** é uma API REST para controle de estoque e movimentação o
 1. **Unicidade de SKU:** Não é permitido cadastrar ou atualizar um produto com um `Sku` já existente no banco (`409 Conflict`).
 2. **Proteção de Saldo no CRUD:** O endpoint `PUT /api/products/{id}` atualiza apenas dados cadastrais (`Sku`, `Name`, `Category`, `MinimumStock`). O campo `CurrentStock` **nunca** é editado diretamente pelo `PUT` — toda alteração de saldo deve passar por `POST /api/movements`.
 3. **Soft Delete:** `DELETE /api/products/{id}` não remove o registro do banco; apenas define `IsActive = false` e atualiza `UpdatedAt`.
-4. **Movimentação Atômica (ACID):** O registro de `StockMovement` e a atualização de `Product.CurrentStock` + `Product.UpdatedAt` devem ocorrer dentro de uma transação explícita (`BeginTransactionAsync`).
+4. **Movimentação Atômica (ACID):** O registro de `StockMovement` e a atualização de `Product.CurrentStock` + `Product.UpdatedAt` devem ocorrer dentro de uma transação explícita (`BeginTransactionAsync`) coordenada pela camada de repositório/persistência (sem acoplar o `StockMovementService` diretamente ao `AppDbContext`).
 5. **Bloqueio de Saldo Negativo:** Em movimentações do tipo `Out`, se `Quantity > product.CurrentStock`, a operação é abortada com `409 Conflict` e nenhuma movimentação órfã pode ser persistida.
 6. **Produto Inativo e Quantidade Inválida:** Não é permitido movimentar produtos com `IsActive == false` nem registrar movimentações com `Quantity <= 0`.
 7. **Alerta de Estoque Baixo:** Considera-se em alerta todo produto ativo onde `CurrentStock <= MinimumStock`, ordenado pelo maior déficit (`MinimumStock - CurrentStock`) primeiro.
@@ -160,9 +168,11 @@ Usar **xUnit** seguindo o padrão **AAA** (*Arrange, Act, Assert*), com 8 a 10 t
 8. `CreateProductRequestValidator` — Rejeita `MinimumStock < 0` ou `InitialStock < 0`.
 9. `CreateProductRequestValidator` — Aceita payload válido.
 
+> **Testabilidade com Repositories:** Como os `Services` dependem das interfaces `I*Repository` em vez de `AppDbContext`, casos de uso de aplicação também podem ser cobertos por testes unitários isolados usando mocks/fakes dos repositórios.
+
 ---
 
 ## 9. Seed de Desenvolvimento (`DatabaseSeeder`)
-- Executado **apenas** quando `app.Environment.IsDevelopment()`.
-- **Idempotente:** só insere dados se a tabela `Products` estiver vazia (`!await context.Products.AnyAsync()`).
+- Localizado em `Infrastructure/Persistence/` e executado **apenas** quando `app.Environment.IsDevelopment()`.
+- **Idempotente:** só insere dados se a tabela `Products` estiver vazia (verificando via `IProductRepository` ou `AppDbContext` na própria camada de persistência, sem acoplar a carga inicial aos `Services`).
 - Popula **10 produtos realistas de frota** (ex.: filtros de óleo, filtros de ar, pneus, pastilhas de freio, correias, óleo de motor, baterias, palhetas) e movimentações iniciais de exemplo (incluindo itens abaixo do estoque mínimo para testar `/api/products/low-stock`).

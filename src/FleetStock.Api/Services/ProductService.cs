@@ -96,18 +96,16 @@ public class ProductService : IProductService
         return MapProductToResponse(product);
     }
 
-    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var product = await _productRepository.GetByIdForWriteAsync(id, cancellationToken);
         
         if (product is null)
-            return false;
+            throw new NotFoundException(nameof(Product), id);
         
         product.Deactivate();
 
         await _productRepository.SaveChangesAsync(cancellationToken);
-        
-        return true;
     }
 
     private static ProductResponse MapProductToResponse(Product product) => new ProductResponse(

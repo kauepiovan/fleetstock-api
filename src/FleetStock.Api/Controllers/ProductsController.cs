@@ -1,4 +1,3 @@
-using FleetStock.Api.Domain.Exceptions;
 using FleetStock.Api.DTOs;
 using FleetStock.Api.Services;
 using FluentValidation;
@@ -30,18 +29,8 @@ public class ProductsController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
-        try
-        {
-            var response = await _productService.CreateAsync(request, cancellationToken);
-            return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
-        }
-        catch (DuplicateSkuException ex)
-        {
-            return Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                title: "Conflict",
-                detail: ex.Message);
-        }
+        var response = await _productService.CreateAsync(request, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
     }
 
     [HttpGet]
@@ -60,18 +49,8 @@ public class ProductsController : ControllerBase
     public async Task<ActionResult<ProductResponse>> GetById([FromRoute] Guid id,
         CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var product = await _productService.GetByIdAsync(id, cancellationToken);
-            return Ok(product);
-        }
-        catch (NotFoundException ex)
-        {
-            return Problem(
-                statusCode: StatusCodes.Status404NotFound,
-                title: "Not Found",
-                detail: ex.Message);
-        }
+        var product = await _productService.GetByIdAsync(id, cancellationToken);
+        return Ok(product);
     }
 
     [HttpPut("{id:guid}")]
@@ -90,35 +69,15 @@ public class ProductsController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
-        try
-        {
-            var response = await _productService.UpdateAsync(id, request, cancellationToken);
-            return Ok(response);
-        }
-        catch (NotFoundException ex)
-        {
-            return Problem(
-                statusCode: StatusCodes.Status404NotFound,
-                title: "Not Found",
-                detail: ex.Message);
-        }
-        catch (DuplicateSkuException ex)
-        {
-            return Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                title: "Conflict",
-                detail: ex.Message);
-        }
+        var response = await _productService.UpdateAsync(id, request, cancellationToken);
+        return Ok(response);
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var hasSuccess = await _productService.DeleteAsync(id, cancellationToken);
-        
-        if (!hasSuccess)
-            return NotFound();
-        
+        await _productService.DeleteAsync(id, cancellationToken);
+
         return NoContent();
     }
 }

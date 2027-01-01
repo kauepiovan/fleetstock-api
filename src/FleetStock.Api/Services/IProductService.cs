@@ -24,7 +24,7 @@ public interface IProductService
         UpdateProductRequest updateProductRequest,
         CancellationToken cancellationToken = default);
 
-    Task<bool> DeleteAsync(
+    Task DeleteAsync(
         Guid id,
         CancellationToken cancellationToken = default);
 }

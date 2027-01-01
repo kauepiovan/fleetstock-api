@@ -90,9 +90,9 @@
 
 
 
-- [ ] - Criar exceções de domínio claras (`NotFoundException`, `DuplicateSkuException`, `InsufficientStockException`) e refatorar os `Services` (ex.: `ProductService`) para lançá-las no lugar de retornos nulos/ambíguos.
+- [X] - Criar exceções de domínio claras (`NotFoundException`, `DuplicateSkuException`, `InsufficientStockException`) e refatorar os `Services` (ex.: `ProductService`) para lançá-las no lugar de retornos nulos/ambíguos.
 
-- [ ] - Implementar um `IExceptionHandler` global retornando respostas no padrão RFC 9457 (`ProblemDetails`) com os status HTTP adequados (`404`, `409`, `400`, `500`) sem vazar stack traces em produção.
+- [X] - Implementar um `IExceptionHandler` global retornando respostas no padrão RFC 9457 (`ProblemDetails`) com os status HTTP adequados (`404`, `409`, `400`, `500`) sem vazar stack traces em produção.
 
 
 
